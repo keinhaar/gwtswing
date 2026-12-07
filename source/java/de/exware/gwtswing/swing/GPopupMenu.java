@@ -1,6 +1,5 @@
 package de.exware.gwtswing.swing;
 
-import de.exware.gwtswing.awt.GColor;
 import de.exware.gwtswing.awt.GDimension;
 import de.exware.gwtswing.awt.GGridBagConstraints;
 import de.exware.gwtswing.awt.GGridBagLayout;
@@ -9,7 +8,7 @@ import de.exware.gwtswing.awt.GToolkit;
 import de.exware.gwtswing.awt.event.GAWTEvent;
 import de.exware.gwtswing.awt.event.GAWTEventListener;
 import de.exware.gwtswing.awt.event.GMouseEvent;
-import de.exware.gwtswing.swing.border.GBorderFactory;
+import de.exware.gwtswing.swing.border.GBorder;
 
 public class GPopupMenu extends GComponent
 {
@@ -47,7 +46,6 @@ public class GPopupMenu extends GComponent
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.fill = gbc.HORIZONTAL;
-        setBorder(GBorderFactory.createLineBorder(GColor.GRAY, 1));
     }
     
     public void add(GAction action)
@@ -62,6 +60,12 @@ public class GPopupMenu extends GComponent
         constraints = gbc;
         gbc.gridy++;
         super.addImpl(comp, constraints, index);
+    }
+    
+    @Override
+    public void setBorder(GBorder border)
+    {
+        super.setBorder(border);
     }
     
     @Override

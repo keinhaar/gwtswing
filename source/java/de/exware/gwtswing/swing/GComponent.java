@@ -39,6 +39,7 @@ import de.exware.gwtswing.awt.event.GMouseWheelListener;
 import de.exware.gwtswing.awt.event.GTouchEvent;
 import de.exware.gwtswing.awt.event.GTouchListener;
 import de.exware.gwtswing.swing.border.GBorder;
+import de.exware.gwtswing.swing.border.GBorderFactory;
 import de.exware.gwtswing.swing.plaf.ComponentUI;
 
 public class GComponent
@@ -95,8 +96,22 @@ public class GComponent
     {
         setPeer(peer);
         setClassNames(peer, "");
+        createVirtualBorder();
     }
     
+    /**
+     * Creates a virtual Border if a border is defined in css.
+     * This fixes some problems with Components that dont get the correct preferred size.
+     */
+    private void createVirtualBorder()
+    {
+        GInsets insets = GUIManager.getBorderSize(getCssClassNames());
+        if(insets.top > 0 || insets.left > 0 || insets.bottom > 0 || insets.right > 0)
+        {
+            border = GBorderFactory.createEmptyBorder(insets.top, insets.left, insets.bottom, insets.right);
+        }
+    }
+
     protected void setModalComponent(GComponent comp)
     {
         modalityStack.push(comp);
@@ -922,7 +937,8 @@ public class GComponent
 ////                    Window.alert("Height: " + h + "Width: " + w+ " MaxWidth: " + maxWidthForPreferredSize);
 //                }
                 div.removeChild(clone);
-                dim = new GDimension(w, h);
+                GInsets ins = getInsets();
+                dim = new GDimension(w + ins.left + ins.right, h + ins.top + ins.bottom);
                 setCachedPreferredSize(dim);
             }
         }
@@ -1236,11 +1252,11 @@ public class GComponent
                 c.validate();
             }
         }
-        if(getBorder() != null)
-        {
-            border = getBorder();
-            border.install(this);
-        }
+//        if(getBorder() != null)
+//        {
+//            border = getBorder();
+//            border.install(this);
+//        }
     }
 
     public void revalidate()
@@ -1263,11 +1279,16 @@ public class GComponent
         if(this.border != null)
         {
             this.border.uninstall(this);
+        }        
+        if(border == null)
+        {
+            getPeer().getStyle().setBorderStyle("none");
         }
-        if(border != null)
+        else
         {
             border.install(this);
         }
+        
         this.border = border;
         setCachedPreferredSize(null);
     }

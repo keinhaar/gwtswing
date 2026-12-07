@@ -1,5 +1,6 @@
 package de.exware.gwtswing.swing;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -7,6 +8,8 @@ import java.util.logging.Logger;
 
 import de.exware.gplatform.GPlatform;
 import de.exware.gplatform.GPlatform.Callback;
+import de.exware.gplatform.log.Log;
+import de.exware.gplatform.log.LogFactory;
 import de.exware.gplatform.style.GPStyleSheet;
 import de.exware.gwtswing.awt.GColor;
 import de.exware.gwtswing.awt.GFont;
@@ -19,6 +22,7 @@ public class GUIManager
     private static Map<Object, Object> uiResources = new HashMap<>();
     private static boolean isInitialized;
     private static GLookAndFeel lookAndFeel = null;
+    private static Log LOG = LogFactory.getLog(GUIManager.class);
     
     static
     {
@@ -128,26 +132,29 @@ public class GUIManager
         GInsets padding = (GInsets) uiResources.get(key);
         if(padding == null && uiResources.containsKey(key) == false)
         {
-            Integer pad = getInt(".gwts-", clazznames, "padding");
-            Integer pl = getInt(".gwts-", clazznames, "padding-left");
-            Integer pr = getInt(".gwts-", clazznames, "padding-right");
-            Integer pb = getInt(".gwts-", clazznames, "padding-bottom");
-            Integer pt = getInt(".gwts-", clazznames, "padding-top");
-            pad = pad == null ? 0 : pad;
-            pl = pl == null ? pad : pl;
-            pr = pr == null ? pad : pr;
-            pt = pt == null ? pad : pt;
-            pb = pb == null ? pad : pb;
+            ClassInteger pad = getInt(".gwts-", clazznames, "padding");
+            if(pad != null)
+            {
+                List<String>cls = new ArrayList<>();
+                int index = clazznames.indexOf(pad.clazzname);
+                for(int i=0;i<=index;i++)
+                {
+                    cls.add(clazznames.get(i));                   
+                }
+                clazznames = cls;
+            }
+            ClassInteger pl = getInt(".gwts-", clazznames, "padding-left");
+            ClassInteger pr = getInt(".gwts-", clazznames, "padding-right");
+            ClassInteger pb = getInt(".gwts-", clazznames, "padding-bottom");
+            ClassInteger pt = getInt(".gwts-", clazznames, "padding-top");
+            int ipad = pad == null ? 0 : pad.i;
+            int ipl = pl == null ? ipad : pl.i;
+            int ipr = pr == null ? ipad : pr.i;
+            int ipt = pt == null ? ipad : pt.i;
+            int ipb = pb == null ? ipad : pb.i;
             
-            if(pl != null && pr != null && pt != null && pb != null)
-            {
-                padding = new GInsets(pt, pl, pb, pr);
-                uiResources.put(key, padding);
-            }
-            else
-            {
-                uiResources.put(key, null);
-            }
+            padding = new GInsets(ipt, ipl, ipb, ipr);
+            uiResources.put(key, padding);
         }
         return padding;
     }
@@ -155,36 +162,46 @@ public class GUIManager
     public static GInsets getBorderSize(List<String> clazznames)
     {
         String key = ".gwts-" + clazznames.get(0) + "/border-width-Key";
-        GInsets border = (GInsets) uiResources.get(key);
+        GInsets border = (GInsets) uiResources.get(key);        
         if(border == null && uiResources.containsKey(key) == false)
         {
-            Integer bord = getInt(".gwts-", clazznames, "border-width");
-            Integer pl = getInt(".gwts-", clazznames, "border-left-width");
-            Integer pr = getInt(".gwts-", clazznames, "border-right-width");
-            Integer pb = getInt(".gwts-", clazznames, "border-bottom-width");
-            Integer pt = getInt(".gwts-", clazznames, "border-top-width");
-            bord = bord == null ? 0 : bord;
-            pl = pl == null ? bord : pl;
-            pr = pr == null ? bord : pr;
-            pt = pt == null ? bord : pt;
-            pb = pb == null ? bord : pb;
+            ClassInteger bord = getInt(".gwts-", clazznames, "border-width");
+            if(bord != null)
+            {
+                List<String>cls = new ArrayList<>();
+                int index = clazznames.indexOf(bord.clazzname);
+                for(int i=0;i<=index;i++)
+                {
+                    cls.add(clazznames.get(i));                   
+                }
+                clazznames = cls;
+            }
+            ClassInteger bl = getInt(".gwts-", clazznames, "border-left-width");
+            ClassInteger br = getInt(".gwts-", clazznames, "border-right-width");
+            ClassInteger bb = getInt(".gwts-", clazznames, "border-bottom-width");
+            ClassInteger bt = getInt(".gwts-", clazznames, "border-top-width");
+            int ibord = bord == null ? 0 : bord.i;
+            int ibl = bl == null ? ibord : bl.i;
+            int ibr = br == null ? ibord : br.i;
+            int ibt = bt == null ? ibord : bt.i;
+            int ibb = bb == null ? ibord : bb.i;
             
-            if(pl != null && pr != null && pt != null && pb != null)
-            {
-                border = new GInsets(pt, pl, pb, pr);
-                uiResources.put(key, border);
-            }
-            else
-            {
-                uiResources.put(key, null);
-            }
+            border = new GInsets(ibt, ibl, ibb, ibr);
+            uiResources.put(key, border);
         }
         return border;
     }
 
-    protected static Integer getInt(String prefix, List<String> clazznames, String rule)
+    static class ClassInteger
+    {
+        String clazzname;
+        Integer i;
+    }
+    
+    protected static ClassInteger getInt(String prefix, List<String> clazznames, String rule)
     {
         Integer i = null;
+        ClassInteger ci = null;
         for(int c=0;c<clazznames.size();c++)
         {
             String cssrule = prefix + clazznames.get(c);
@@ -193,14 +210,21 @@ public class GUIManager
             if(i == null && uiResources.containsKey(key) == false)
             {
                 i = GPStyleSheet.getInt(cssrule, rule);
+//                if("border-left-width".equals(rule) && clazznames.contains("GMenu"))
+//                {
+//                    LOG.debug(prefix + clazznames.get(c) + "-border-width: " + i);
+//                }
                 uiResources.put(key, i);
             }
             if(i != null)
             {
+                ci = new ClassInteger();
+                ci.i = i;
+                ci.clazzname = clazznames.get(c);
                 break;
             }
         }
-        return i;
+        return ci;
     }
     
     /**

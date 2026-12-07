@@ -8,6 +8,7 @@ import de.exware.gplatform.GPlatform;
 import de.exware.gplatform.timer.AbstractGPTimerTask;
 import de.exware.gplatform.timer.GPTimer;
 import de.exware.gwtswing.awt.GDimension;
+import de.exware.gwtswing.awt.GInsets;
 import de.exware.gwtswing.awt.GPoint;
 import de.exware.gwtswing.awt.GRectangle;
 import de.exware.gwtswing.awt.event.GMouseAdapter;
@@ -25,7 +26,7 @@ public class GList<T> extends GComponent
     private int visibleRowCount = 8;
     private int preferredHeight;
     private int preferredWidth;
-    private List<GComponent> renderedItems = new ArrayList<>();
+    private List<GListItem> renderedItems = new ArrayList<>();
     private List<GListSelectionListener> listSelectionListeners;
     private List<Integer> selectedItems = new ArrayList<>();
     protected GList<T>.ClickHandler clickHandler;
@@ -124,13 +125,16 @@ public class GList<T> extends GComponent
         indexesToRevalidate.clear();
         preferredHeight = 0;
         preferredWidth = 0;
+        GInsets pad = getPadding();
         for(int i=0;i<model.getSize();i++)
         {
             GComponent comp = renderer.getListCellRendererComponent(this, model.getElementAt(i), false);
-            comp.putClientProperty("value", model.getElementAt(i));
-            comp.setOpaque(false);
-            renderedItems.add(comp);
-            getPeer().appendChild(comp.getPeer());
+            GListItem item = new GListItem(comp);
+            item.validate();
+            item.putClientProperty("value", model.getElementAt(i));
+            item.getPeer().getStyle().setLeft(pad.left);
+            renderedItems.add(item);
+            getPeer().appendChild(item.getPeer());
         }
         setCachedPreferredSize(null);
         validate();
@@ -193,19 +197,22 @@ public class GList<T> extends GComponent
                 if(clickHandler == null)
                 {
                     int current = locationToIndex(evt.getPoint());
-                    boolean selected = selectedItems.contains(current);
-                    indexesToRevalidate.clear();
-                    indexesToRevalidate.addAll(selectedItems);
-                    selectedItems.clear();
-                    if(!selected)
+                    if(current >= 0)
                     {
-                        selected = true;
-                        selectedItems.add(current);
+                        boolean selected = selectedItems.contains(current);
+                        indexesToRevalidate.clear();
+                        indexesToRevalidate.addAll(selectedItems);
+                        selectedItems.clear();
+                        if(!selected)
+                        {
+                            selected = true;
+                            selectedItems.add(current);
+                        }
+                        indexesToRevalidate.add(current);
+                        clickHandler = new ClickHandler();
+                        GPTimer timer = GPlatform.getInstance().createTimer();
+                        timer.schedule(clickHandler, 50);
                     }
-                    indexesToRevalidate.add(current);
-                    clickHandler = new ClickHandler();
-                    GPTimer timer = GPlatform.getInstance().createTimer();
-                    timer.schedule(clickHandler, 50);
                 }
             }
         };
@@ -258,29 +265,63 @@ public class GList<T> extends GComponent
     
     private void revalidateRenderedItem(int index)
     {
-        GComponent comp = renderedItems.get(index);
+        GListItem comp = renderedItems.get(index);
         T value = (T) comp.getClientProperty("value");
         int current = index;
         boolean selected = selectedItems.contains(current);
         GPElement previous = null;
         if(current > 0)
         {
-            GLabel c = (GLabel) renderedItems.get(current-1);
+            GListItem c = renderedItems.get(current-1);
             previous = c.getPeer();
         }
         comp.getPeer().removeFromParent();
-        comp = renderer.getListCellRendererComponent(GList.this, value, selected);
+        GComponent rcomp = renderer.getListCellRendererComponent(GList.this, value, selected);
+        comp = new GListItem(rcomp);
+        if(selected)
+        {
+            comp.getPeer().addClassName("gwts-GListItem-selected");
+        }
         comp.putClientProperty("value", value);
+        comp.validate();
+        GInsets pad = getPadding();
         renderedItems.set(current, comp);
+        comp.getPeer().getStyle().setLeft(pad.left);
         getPeer().insertAfter(comp.getPeer(), previous);
     }
     
-    public GListCellRenderer getCellRenderer()
+    class GListItem extends GPanel
+    {
+        public GListItem(GComponent comp)
+        {
+            add(comp);
+        }
+
+        @Override
+        public void setSize(int width, int height)
+        {
+            super.setSize(width, height);
+            GComponent comp = getComponent(0);
+            comp.setSize(width, height);
+        }
+        
+        @Override
+        public GDimension getPreferredSize()
+        {
+            GComponent comp = getComponent(0);
+            GDimension dim = comp.getPreferredSize();
+            GInsets pad = getPadding();
+            dim = new GDimension(dim.width + pad.left + pad.right, dim.height + pad.top + pad.bottom);
+            return dim;
+        }
+    }
+    
+    public GListCellRenderer<T> getCellRenderer()
     {
         return renderer;
     }
 
-    public void setCellRenderer(GListCellRenderer renderer)
+    public void setCellRenderer(GListCellRenderer<T> renderer)
     {
         this.renderer = renderer;
         if(model != null)

@@ -32,10 +32,10 @@ public class GTree<T> extends GComponent
     private GTreeModel model = createDefaultTreeModel();
     private int preferredHeight;
     private int preferredWidth;
-    private List<ItemWrapper> renderedItems = new ArrayList<>();
+    private List<GTreeItemContainer> renderedItems = new ArrayList<>();
     private List<Boolean> expanded = new ArrayList<>();
-    private Map<ItemWrapper, Object> map = new HashMap<>();
-    private Map<Object, ItemWrapper> reverseMap = new HashMap<>();
+    private Map<GTreeItemContainer, Object> map = new HashMap<>();
+    private Map<Object, GTreeItemContainer> reverseMap = new HashMap<>();
     private Set<Integer> selectedRows = new HashSet<>();
     private List<GTreeSelectionListener> treeSelectionListeners;
     private boolean rootVisible = true;
@@ -72,7 +72,7 @@ public class GTree<T> extends GComponent
 
     public void expandRow(int row) 
     {
-        ItemWrapper item = renderedItems.get(row);
+        GTreeItemContainer item = renderedItems.get(row);
         setExpandedState(item);
         validate();
     }
@@ -139,16 +139,16 @@ public class GTree<T> extends GComponent
     private void createTreeItems(Object object, int indentation)
     {
         GComponent comp = renderer.getTreeCellRendererComponent(this, object, false, false, false, renderedItems.size(), false);
-        comp = new ItemWrapper(comp, object, renderedItems.size(), indentation);
-        ItemWrapper iw = (GTree<T>.ItemWrapper) comp;
+        comp = new GTreeItemContainer(comp, object, renderedItems.size(), indentation);
+        GTreeItemContainer iw = (GTree<T>.GTreeItemContainer) comp;
         renderedItems.add(iw);
         expanded.add(false);
         if(indentation > 0)
         {
             comp.setVisible(false);
         }
-        map.put((GTree<T>.ItemWrapper) comp, object);
-        reverseMap.put(object, (GTree<T>.ItemWrapper) comp);
+        map.put((GTree<T>.GTreeItemContainer) comp, object);
+        reverseMap.put(object, (GTree<T>.GTreeItemContainer) comp);
         getPeer().appendChild(comp.getPeer());
         int count = model.getChildCount(object);
         int newIndent = indentation + 1;
@@ -168,7 +168,7 @@ public class GTree<T> extends GComponent
         int y = 0;
         for(int i=0;i<renderedItems.size();i++)
         {
-            ItemWrapper comp = renderedItems.get(i);
+            GTreeItemContainer comp = renderedItems.get(i);
             GDimension dim = null; 
             dim = comp.getPreferredSize();
             int indent = comp.getIndentation();
@@ -241,13 +241,13 @@ public class GTree<T> extends GComponent
         public void mouseClicked(GMouseEvent evt) 
         {
             GComponent comp = (GComponent) evt.getSource();
-            ItemWrapper iw = (GTree<T>.ItemWrapper) comp.getParent();
+            GTreeItemContainer iw = (GTree<T>.GTreeItemContainer) comp.getParent();
             setExpandedState(iw);
             getParent().validate();
         };
     };
     
-    private void setExpandedState(ItemWrapper iw)
+    private void setExpandedState(GTreeItemContainer iw)
     {
         int index = (int) iw.getClientProperty("row");
         boolean exp = expanded.get(index);
@@ -262,7 +262,7 @@ public class GTree<T> extends GComponent
         if(selectedRows.size() > 0)
         {
             int row = selectedRows.iterator().next();
-            ItemWrapper iw = renderedItems.get(row);
+            GTreeItemContainer iw = renderedItems.get(row);
             Object value = iw.getValue();
             path = new GTreePath(value);
         }
@@ -277,7 +277,7 @@ public class GTree<T> extends GComponent
             if(GSwingUtilities.isLeftMouseButton(evt))
             {
                 GComponent comp = (GComponent) evt.getSource();
-                ItemWrapper iw = (GTree<T>.ItemWrapper) comp.getParent();
+                GTreeItemContainer iw = (GTree<T>.GTreeItemContainer) comp.getParent();
                 int index = (int) iw.getClientProperty("row");
                 if(evt.isControlDown() == false)
                 {
@@ -348,19 +348,19 @@ public class GTree<T> extends GComponent
         }
     }
     
-    class ItemWrapper extends GComponent
+    class GTreeItemContainer extends GComponent
     {
         private GLabel handle = new Handle();
         private int row;
         private GComponent renderedItem;
         private int indentation;
         
-        public ItemWrapper(GComponent renderedItem, Object value, int row, int indentation)
+        public GTreeItemContainer(GComponent renderedItem, Object value, int row, int indentation)
         {
             this.indentation = indentation;
             this.renderedItem = renderedItem;
             handle.setText("\u25b9");
-            setOpaque(false);
+//            setOpaque(false);
             handle.setOpaque(false);
             this.row = row;
             setLayout(new GBorderLayout());
@@ -398,10 +398,19 @@ public class GTree<T> extends GComponent
         public void updateElement()
         {
             renderedItem.removeMouseListener(selectionListener);
+            boolean selected = selectedRows.contains(row);
             GComponent comp = renderer.getTreeCellRendererComponent(GTree.this, getClientProperty("value")
-                , selectedRows.contains(row), expanded.get(row), false, row, false);
+                , selected, expanded.get(row), false, row, false);
             comp.setBounds(renderedItem.getLocation().x, renderedItem.getLocation().y
                 , renderedItem.getSize().width, renderedItem.getSize().height);
+            if(selected)
+            {
+                getPeer().addClassName("gwts-GTreeItemContainer-selected");
+            }
+            else
+            {
+                getPeer().removeClassName("gwts-GTreeItemContainer-selected");
+            }
             replace(renderedItem, comp);
             renderedItem = comp;
             renderedItem.addMouseListener(selectionListener);
@@ -457,12 +466,12 @@ public class GTree<T> extends GComponent
             Object val = e.getTreePath().getLastPathComponent();
             if(val == null)
             {
-                ItemWrapper iw = renderedItems.get(0);
+                GTreeItemContainer iw = renderedItems.get(0);
                 iw.updateElement();
             }
             else
             {
-                ItemWrapper ciw = reverseMap.get(val);
+                GTreeItemContainer ciw = reverseMap.get(val);
                 if(ciw != null)
                 {
                     ciw.updateElement();
@@ -470,7 +479,7 @@ public class GTree<T> extends GComponent
 //                for(int i=0;i<model.getChildCount(val);i++)
 //                {
 //                    Object child = model.getChild(val, i);
-//                    ItemWrapper ciw = reverseMap.get(child);
+//                    GTreeItemContainer ciw = reverseMap.get(child);
 //                    ciw.updateElement();
 //                }
             }
@@ -488,7 +497,7 @@ public class GTree<T> extends GComponent
         GTreePath path = null;
         for(int i=0;i<renderedItems.size();i++)
         {
-            GTree<T>.ItemWrapper item = renderedItems.get(i);
+            GTree<T>.GTreeItemContainer item = renderedItems.get(i);
             if(y < item.getLocation().y + item.getSize().height)
             {
                 path = new GTreePath(map.get(item));

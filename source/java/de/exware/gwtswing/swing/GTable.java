@@ -23,8 +23,7 @@ import de.exware.gwtswing.awt.event.GKeyListener;
 import de.exware.gwtswing.awt.event.GMouseAdapter;
 import de.exware.gwtswing.awt.event.GMouseEvent;
 import de.exware.gwtswing.awt.event.GMouseMotionListener;
-import de.exware.gwtswing.swing.border.GBorderFactory;
-import de.exware.gwtswing.swing.border.SelectiveLineBorder;
+import de.exware.gwtswing.swing.border.GBorder;
 import de.exware.gwtswing.swing.event.GColumnEvent;
 import de.exware.gwtswing.swing.event.GColumnListener;
 import de.exware.gwtswing.swing.event.GListSelectionEvent;
@@ -43,7 +42,7 @@ public class GTable<T> extends GComponent
     private Map<Class,GTableCellRenderer> renderers = new HashMap<>();
     private GPanel content;
     private GPanel header;
-    private List<GComponent> renderedItems = new ArrayList<>();
+    private List<GTableCell> renderedItems = new ArrayList<>();
     private List<Integer> selectedItems = new ArrayList<>();
     private List<GColumnListener> columnListeners;
     private DoubleMap<Integer, Integer> sortMap;
@@ -102,8 +101,8 @@ public class GTable<T> extends GComponent
         header.addMouseListener(resize);
         header.addMouseMotionListener(resize);
         add(header, GBorderLayout.NORTH);
-        header.setBorder(new SelectiveLineBorder(GColor.DARK_GRAY, 0, 0, 2, 0));
-        setBorder(GBorderFactory.createLineBorder(GColor.DARK_GRAY, 1));
+//        header.setBorder(new SelectiveLineBorder(GColor.DARK_GRAY, 0, 0, 2, 0));
+//        setBorder(GBorderFactory.createLineBorder(GColor.DARK_GRAY, 1));
         setModel(new InnerDefaultTableModel());
         addMouseListener(selectionListener);
         addKeyListener(selectionListener);
@@ -654,17 +653,16 @@ public class GTable<T> extends GComponent
         for(int x=0;x<colCount;x++)
         {
             String name = model.getColumnName(x);
-            GLabel label = new GLabel(name);
-            label.setBackground(null);
+            GLabel label = new GTableHeaderCell(name);
             if(x > 0)
             {
                 if(x == colCount -1)
                 {
-                    label.setBorder(new SelectiveLineBorder(GColor.DARK_GRAY, 0, 2, 0, 2));
+//                    label.setBorder(new SelectiveLineBorder(GColor.GRAY, 0, 1, 0, 1));
                 }
                 else
                 {
-                    label.setBorder(new SelectiveLineBorder(GColor.DARK_GRAY, 0, 2, 0, 0));
+//                    label.setBorder(new SelectiveLineBorder(GColor.GRAY, 0, 1, 0, 0));
                 }
             }
             headerGbc.gridx = x;
@@ -673,6 +671,15 @@ public class GTable<T> extends GComponent
         }
         renderAll();
         setSortable(sortable);
+    }
+    
+    class GTableHeaderCell extends GLabel
+    {
+        public GTableHeaderCell(String name)
+        {
+            super(name);
+            setBackground(null);
+        }
     }
     
     private void renderAll()
@@ -696,29 +703,28 @@ public class GTable<T> extends GComponent
                 Object value = model.getValueAt(modelRow, col);
                 GTableCellRenderer renderer = getCellRenderer(row, col);
                 GComponent comp = renderer.getTableCellRendererComponent(this, value, false, false, row, col);
-                Cell cell = new Cell(comp);
-                cell.update(row, col);
-                comp = cell;
+                GTableCell gTableCell = new GTableCell(comp);
+                gTableCell.update(row, col, false);
                 gbc.gridx = col;
                 gbc.gridy = row;
 //                gbc.fill = GGridBagConstraints.HORIZONTAL;
-                content.add(comp, gbc);
-                comp.putClientProperty("value", value);
-                comp.putClientProperty("gridx", col);
-                comp.putClientProperty("gridy", row);
-                renderedItems.add(comp);
+                content.add(gTableCell, gbc);
+                gTableCell.putClientProperty("value", value);
+                gTableCell.putClientProperty("gridx", col);
+                gTableCell.putClientProperty("gridy", row);
+                renderedItems.add(gTableCell);
             }
         }
         setCachedPreferredSize(null);
         validate();
     }
     
-    class Cell extends GPanel
+    class GTableCell extends GPanel
     {
-        public Cell(GComponent comp)
+        public GTableCell(GComponent comp)
         {
             setLayout(new GGridLayout(1, 1));
-            setOpaque(false);
+            setOpaque(true);
             add(comp);
         }
         
@@ -728,31 +734,22 @@ public class GTable<T> extends GComponent
             super.setBounds(x, y, width, height);
         }
         
-        void update(int row, int column)
+        @Override
+        public void setBorder(GBorder border)
         {
-            int rowCount = getRowCount();
-            int colCount = getColumnCount();
-            int top = 0;
-            int bottom = 0;
-            int right = 0;
-            int left = 0;
-            if(row > 0)
+            super.setBorder(border);
+        }
+        
+        void update(int row, int column, boolean selected)
+        {
+            if(selected)
             {
-                top = 2;
+                getPeer().addClassName("gwts-GTableCell-selected");
             }
-            if(row == rowCount - 1)
+            else
             {
-                bottom = 2;
+                getPeer().removeClassName("gwts-GTableCell-selected");
             }
-            if(column > 0)
-            {
-                left = 2;
-            }
-            if(column == colCount - 1)
-            {
-                right = 2;
-            }
-            setBorder(new SelectiveLineBorder(GColor.LIGHT_GRAY, top, left, bottom, right));
         }
     }
     
@@ -840,12 +837,14 @@ public class GTable<T> extends GComponent
                             if(selected)
                             {
                                 selected = false;
-                                selectedItems.remove(new Integer(current));
+                                current = current / model.getColumnCount();
+                                removeRowSelectionInterval(current, current);
                             }
                             else
                             {
                                 selected = true;
-                                selectedItems.add(current);
+                                current = current / model.getColumnCount();
+                                addRowSelectionInterval(current, current);
                             }
                             revalidateRenderedItem(current);
                             fireSelectionEvent();
@@ -942,8 +941,9 @@ public class GTable<T> extends GComponent
         {
             for(int x=0;x<model.getColumnCount();x++)
             {
-                selectedItems.add(i * model.getColumnCount() + x);
-                revalidateRenderedItem(i * model.getColumnCount() + x);
+                int item = i * model.getColumnCount() + x;
+                selectedItems.add(item);
+                revalidateRenderedItem(item);
             }
         }
         fireSelectionEvent();
@@ -957,11 +957,11 @@ public class GTable<T> extends GComponent
         }
         for(int i=from; i<=to;i++)
         {
-            int row = i * model.getColumnCount();
-            if(selectedItems.contains(row) == false)
+            for(int x=0;x<model.getColumnCount();x++)
             {
-                selectedItems.add(row);
-                revalidateRenderedItem(row);
+                int item = i * model.getColumnCount() + x;
+                selectedItems.add(item);
+                revalidateRenderedItem(item);
             }
         }
         fireSelectionEvent();
@@ -975,10 +975,11 @@ public class GTable<T> extends GComponent
         }
         for(int i=from; i<=to;i++)
         {
-            for(int c=0;c < model.getColumnCount();c++)
+            for(int x=0;x<model.getColumnCount();x++)
             {
-                int current = i * model.getColumnCount() + c;
-                selectedItems.remove(new Integer(current));
+                int item = i * model.getColumnCount() + x;
+                selectedItems.remove((Integer)item);
+                revalidateRenderedItem(item);
             }
         }
         fireSelectionEvent();
@@ -1049,14 +1050,13 @@ public class GTable<T> extends GComponent
         Class clazz = getModel().getColumnClass(gridx);
         GTableCellRenderer renderer = getCellRenderer(gridy, gridx);
         comp = renderer.getTableCellRendererComponent(GTable.this, value, selected, false, gridy, gridx);
-        Cell cell = new Cell(comp);
-        cell.update(gridy, gridx);
-        comp = cell;
-        comp.putClientProperty("value", value);
-        comp.putClientProperty("gridx", gridx);
-        comp.putClientProperty("gridy", gridy);
-        renderedItems.set(current, comp);
-        content.add(comp,gbc);
+        GTableCell gTableCell = new GTableCell(comp);
+        gTableCell.update(gridy, gridx, selected);
+        gTableCell.putClientProperty("value", value);
+        gTableCell.putClientProperty("gridx", gridx);
+        gTableCell.putClientProperty("gridy", gridy);
+        renderedItems.set(current, gTableCell);
+        content.add(gTableCell,gbc);
     }
     
     private int getRowFromIndex(int index)

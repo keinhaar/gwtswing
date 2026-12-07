@@ -151,7 +151,7 @@ public class PartitionedPanel extends GComponent
             GLabel label = new GLabel(text);
             label.getPeer().addClassName("gwts-PartitionedPanel-Separator-text");
             GFont font = label.getFont();
-            font = new GFont(font.getFamily(), font.BOLD, (int)font.getSize2D());
+            font = new GFont(font.getFamily(), font.PLAIN, (int)font.getSize2D());
             label.setFont(font);
             GDimension pref = label.getPreferredSize();
             pref.width+= 10;
@@ -165,7 +165,7 @@ public class PartitionedPanel extends GComponent
             gbc.fill = gbc.HORIZONTAL;
             gbc.weightx = 1;
             add(linelabel, gbc);
-            linelabel.setPreferredSize(new GDimension(10,2));            
+            linelabel.setPreferredSize(new GDimension(10,1));            
         }
         
         @Override

@@ -10,6 +10,20 @@ There are 2 main differences between Swing an GWTSwing.
 One of the main benefits is, that there are no server calls after starting the application. Everything is handled locally on the client, until you do server calls by yourself.
 
 ## What's new
+### 2026-12-07 Version 1.6.0
+- New Default Look. Modernized the default look of GWTSwing
+- Most Colors are now defined as CSS variables, which can easily be overridden.
+- added GComboBox.getModel()
+- fixed GComboBox.getPreferredSize()
+- add GButton.setBorderLess()
+- some Border fixes for GComponent
+- Default List/Tree/TableCellRenderers will no longer set (hardcoded) colors. They default now to the css.
+- fix for modal dialogs.
+- added GLabel.setIconTextGap(int)
+- Toolbar Items will now have a 4px spacing
+- Default Text Size reduced to 14px.
+- bugfixes
+
 ### 2026-04-01 Version 1.4.0
 - GWTSwing is now available on Maven Central
 - Fixes for DefaultGestureListener

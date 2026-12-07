@@ -49,7 +49,7 @@ public class GScrollPane extends GComponent
             innerDiv.removeFromParent();
         }
 
-        setPreferredSize(new GDimension(200,100));
+        setPreferredSize(new GDimension(100,100));
 
         if(comp == null) 
         {

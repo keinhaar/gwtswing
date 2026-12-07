@@ -3,6 +3,7 @@ package de.exware.gwtswing.swing;
 import java.util.ArrayList;
 import java.util.List;
 
+import de.exware.gplatform.GPElement;
 import de.exware.gplatform.GPlatform;
 import de.exware.gplatform.element.GPOptionElement;
 import de.exware.gplatform.element.GPSelectElement;
@@ -11,6 +12,8 @@ import de.exware.gplatform.event.GPEventListener;
 import de.exware.gwtswing.DefaultStringRenderer;
 import de.exware.gwtswing.StringRenderer;
 import de.exware.gwtswing.awt.GDimension;
+import de.exware.gwtswing.awt.GFont;
+import de.exware.gwtswing.awt.GFontMetrics;
 import de.exware.gwtswing.awt.event.GActionEvent;
 import de.exware.gwtswing.awt.event.GActionListener;
 
@@ -54,7 +57,7 @@ public class GComboBox<T> extends GComponent
 
     public GComboBox()
     {
-        this(new GDefaultComboBoxModel<T>());
+        this(new GDefaultComboBoxModel<>());
     }
 
     @Override
@@ -94,6 +97,11 @@ public class GComboBox<T> extends GComponent
         return item;
     }
     
+    public GComboBoxModel<T> getModel()
+    {
+        return model;
+    }
+    
     public void addItem(T item)
     {
         if(model instanceof GMutableComboBoxModel)
@@ -129,21 +137,38 @@ public class GComboBox<T> extends GComponent
     @Override
     public GDimension getPreferredSize()
     {
-        return super.getPreferredSize();
-//        Element peer = getPeer();
-//        DivElement div = GUtilities.getMeasureElement();
-//        SelectElement span = Document.get().createSelectElement();
-//        OptionElement opt = Document.get().createOptionElement();
-//        opt.setLabel("AAAAAAA");
-//        span.add(opt, null);
+//        return super.getPreferredSize();
+        GPElement div = GUtilities.getMeasureElement();
+        GPSelectElement span = GPlatform.getDoc().createSelectElement();
+        GPOptionElement opt = GPlatform.getDoc().createOptionElement();
+        opt.setValue("AAAAAAA");
+        span.add(opt);
+        span.setSelectedIndex(0);
+        GFont font = getFont();
 //        PixelStyle pstyle = GUtilities.getComputedStyle(peer);
 //        double fontSize = pstyle.getFontSize();
-//        span.getStyle().setFontSize(fontSize, Unit.PX);
-//        div.appendChild(span);
-//        int w = span.getOffsetWidth() + getStyleExtraWidth(pstyle);
-//        int h = span.getOffsetHeight() + getStyleExtraHeight(pstyle);
-//        div.removeChild(span);
-//        return new GDimension(w, h);
+        span.getStyle().setFontSize(font.getSize());
+        div.appendChild(span);
+        GFontMetrics metrics = getFontMetrics(font);
+        int w = span.getOffsetWidth() + getStyleExtraWidth();
+        GComboBoxModel<T> model = getModel();
+        int lw = w;
+        for(int i=0;i<model.getSize();i++)
+        {
+            String string = renderer.toString(model.getElementAt(i));
+            int ew = metrics.stringWidth(string);
+            if(ew > lw)
+            {
+                lw = ew;
+            }
+        }
+        w += lw;
+        int h = span.getOffsetHeight() + getStyleExtraHeight();
+//        System.out.println("OffsetHeight: " + span.getOffsetHeight());
+//        System.out.println("StyleHeight: " + getStyleExtraHeight());
+//        System.out.println("PaddingTop: " + selectElement.getStyle().getProperty("paddingTop"));
+        div.removeChild(span);
+        return new GDimension(w, h);
     }
 
     protected void fireActionEvent()

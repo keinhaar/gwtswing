@@ -1,18 +1,70 @@
 :root {
-	--background: #ddddbb;
-	--textcolor: #000000;
-	--listBackground: #eeeecc;
-	--selectedBackground: #bbbbdd;
-    --border: #bbbb99;
+	--background: #e5f2e5;
+	--textColor: #000000;
+	--textBackground: #ffffff;
+    --listBackground: #ffffff;
+    --treeBackground: #ffffff;
+    --tableBackground: #ffffff;
+    --selectedBackground: #cce5cc;
+    --borderColor: #669966;
+    --borderWidth: 1px;
+    --borderRadius: 8px;
+    --menuBackground: #e5f2e5;
+    --menuForeground: #400000;
+    --menuSelectedBackground: #cce5cc;
+    --buttonBackground: #cce5cc;
+    --buttonSelectedBackground: #bcd5bc;
+    --tabBackground: #cce5cc;
+    --tableHeaderBackground: #cce5cc;
+    --windowHeaderBackground: #cce5cc;
+    --invisibleBorder: 1px solid transparent;
+    --dividerColor: #cce5cc;
 }
 
-.gwts-GMenuItem input {
-	border: none;
+/* 1. Standard-OS-Styling deaktivieren */
+select,
+select::picker(select) {
+  appearance: base-select;
+  padding-top: 3px;
+  padding-bottom: 3px;
+  padding-left: 3px;
+  padding-right: 3px;
+}
+
+/* 2. Das eigentliche Dropdown-Popup stylen */
+select::picker(select) {
+  background-color: var(--textBackground);
+  border: 1px solid var(--borderColor);
+  border-radius: var(--borderRadius);
+  padding: 6px;
+  margin-top: 4px; /* Abstand zwischen Select-Box und Popup */
+}
+
+/* 3. Einzelne Einträge (Optionen) im Popup stylen */
+select option {
+  padding: 4px 4px;
+  border-radius: var(--borderRadius);
+  border: 1px solid transparent;
+  color: var(--textColor);
+}
+
+select option:hover {
+  background-color: var(--buttonBackground);
+  border: 1px solid var(--borderColor);
+}
+
+select option:checked {
+  background-color: var(--buttonBackground);
+  border: 1px solid var(--borderColor);
+}
+
+select option::checkmark {
+  display: none;
 }
 
 .gwts-GComponent {
 	background-color: var(--background);
-	font-size: 16px;
+	font-size: 14px;
 	position: absolute;
 	display: inline;
 	font-family: sans-serif;
@@ -20,30 +72,47 @@
 	line-height: 1.2;
 }
 
+.gwts-GPWindow-header {
+    background: var(--windowHeaderBackground);
+}
+
 .gwts-Divider {
-	background-color: #aaaa88; 
+	background-color: var(--dividerColor); 
 }
 
 .gwts-GLabel {
-	display: flex;
+	display: inline-flex;
 	background-color: transparent;
-	color: var(--textcolor);
+	color: var(--textColor);
 	padding-left: 3px;
 	padding-right: 2px;
-	justify-content: center;
-    flex-direction: column;
+	align-items: center;
+	justify-content: left;
 }
 
 .gwts-GLabel img {
 	vertical-align: middle;
 }
 
+.gwts-GComboBox {
+    padding-top: 1px;
+    padding-bottom: 3px;
+    padding-left: 0px;
+    padding-right: 0px;
+}
+
 .gwts-GComboBox select {
-	width: inherit;
-	border-radius: 5px;
-	border-width: 1px;
-	border-color: #555555;
-	border-style: solid;
+    width: inherit;
+    border-radius: var(--borderRadius);
+    border-width: var(--borderWidth);
+    border-color: var(--borderColor);
+    border-style: solid;
+    background: var(--textBackground);
+    padding-top: 3px;
+    padding-bottom: 3px;
+    padding-left: 4px;
+    padding-right: 3px;
+    color: var(--textColor);
 }
 
 img.disabled {
@@ -71,23 +140,62 @@ img.disabled {
 	padding: 0px;
 }
 	
-.gwts-GTree {
-	background-color: var(--listBackground);
-	cursor: default;
+.gwts-GTable-header {
+    background: var(--tableHeaderBackground);
+    cursor: default;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--borderColor);
+    border-bottom-style: solid;
 }
 
-.gwts-GTable-header {
-	background: #aaaaaa;
-	cursor: default;
+.gwts-GTableHeaderCell {
+    border-right-width: 1px;
+    border-right-color: var(--borderColor);
+    border-right-style: solid;
+    padding-top: 3px;
+    padding-bottom: 3px;
+    padding-left: 6px;
+    padding-right: 3px;    
+}
+
+.gwts-GTableHeaderCell:last-child {
+    border-right-color: transparent;
 }
 
 .gwts-GTable-content {
-	background-color: var(--listBackground);
+	background-color: var(--tableBackground);
 	cursor: default;
 }
 
 .gwts-GTable {
-	cursor: default;
+    cursor: default;
+    border-radius: var(--borderRadius);
+}
+
+.gwts-GTableCell {
+    cursor: default;
+    border-radius: var(--borderRadius);
+    border-width: 1px;
+    border-style: solid;
+    border-color: transparent;
+    background-color: var(--tableBackground);
+    background-clip: padding-box;
+    padding-left: 0px;
+    padding-top: 1px;
+    padding-bottom: 2px;
+}
+
+.gwts-GTableCell-selected {
+    cursor: default;
+    border-radius: var(--borderRadius);
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--borderColor);
+    outline-offset: -3px;
+    outline-color: var(--borderColor);
+    outline-style: dashed;
+    outline-width: 1px;
+    background-color: var(--buttonBackground);
 }
 
 .gwts-GProgressBar-indicator {
@@ -99,6 +207,37 @@ img.disabled {
 	border: solid 1px #444444;
 }
 
+.gwts-GList {
+    padding: 4px;
+    background-color: var(--listBackground);
+    overflow: hidden;
+    cursor: default;
+}
+
+.gwts-GListItem {
+    padding-left: 4px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    padding-right: 4px;
+    border-width: 1px;
+    border-style: solid;
+    border-color: transparent;
+    background-color: transparent;
+    align-items: center;
+    display: grid;
+}
+
+.gwts-GListItem-selected {
+    background: var(--selectedBackground);
+    border-radius: var(--borderRadius);
+    border-color: var(--borderColor);
+    outline-offset: -3px;
+    outline-style: dashed;
+    outline-width: 1px;
+    outline-color: var(--borderColor);
+    padding: 4px;
+}
+
 div {
 	position: absolute;
 	display: inline;
@@ -107,42 +246,68 @@ div {
 input {
 	margin: auto;
 	line-height: 1;
+	background: var(--textBackground);
+    color: var(--textColor);
 }
 
 .gwts-GAbstractButton {
-	color: var(--textcolor);
+	color: var(--textColor);
 }
 
 .gwts-GButton {
-	position: absolute;
-	cursor: default;
-	padding-bottom: 1px;
-	padding-top: 2px;
-	padding-left: 3px;
-	padding-right: 3px;
-	vertical-align: middle;
-	border-radius: 4px;
-	border-width: 2px;
-	border-style: solid;
-	border-color: #303030;
-	background-color: #bbbbbb;
+    position: absolute;
+    cursor: default;
+    padding-bottom: 1px;
+    padding-top: 2px;
+    padding-left: 3px;
+    padding-right: 3px;
+    vertical-align: middle;
+    border-radius: var(--borderRadius);
+    border-width: var(--borderWidth);
+    border-style: solid;
+    border-color: var(--borderColor);
+    background-color: var(--buttonBackground);
     text-align: center;
+    background-clip: padding-box;
+    display: inline-flex;
+    align-items: center;
 }
 
+.gwts-GAbstractButton:focus {
+    outline-offset: -3px;
+    outline-width: 1px;
+    outline-style: dashed;
+    outline-color: var(--borderColor);
+}
+
+.gwts-GAbstractButton:focus-visible {
+    outline-offset: -3px;
+    outline-width: 1px;
+    outline-style: dashed;
+    outline-color: var(--borderColor);
+}
+	
 .gwts-GToggleButton {
-	position: absolute;
-	cursor: default;
-	padding-bottom: 1px;
-	padding-top: 2px;
-	padding-left: 3px;
-	padding-right: 3px;
-	vertical-align: middle;
-	border-radius: 4px;
-	border-width: 2px;
-	border-style: solid;
-	border-color: #303030;
-	background-color: #bbbbbb;
+    position: absolute;
+    cursor: default;
+    padding-bottom: 1px;
+    padding-top: 2px;
+    padding-left: 3px;
+    padding-right: 3px;
+    vertical-align: middle;
+    border-radius: var(--borderRadius);
+    border-width: var(--borderWidth);
+    border-style: solid;
+    border-color: var(--borderColor);
+    background-color: var(--buttonBackground);
     text-align: center;
+    background-clip: padding-box;
+    display: inline-flex;
+    align-items: center;
+}
+
+.gwts-GMenuItem input {
+    border: none;
 }
 
 .gwts-GMenuItem {
@@ -153,11 +318,23 @@ input {
 	padding-left: 3px;
 	padding-right: 3px;
 	vertical-align: middle;
-	background-color: #bbbbbb;
-	border-radius: 0px;
-	border-width: 0px;
+	border-radius: var(--borderRadius);
+	border-width: var(--borderWidth);
 	border-style: solid;
-	border-color: #303030;
+    background-color: var(--menuBackground);
+    border: var(--invisibleBorder);
+    text-align: left;
+    color: var(--menuForeground);
+    background-clip: padding-box;
+}
+
+.gwts-GMenuItem:hover {
+    border-color: var(--borderColor);
+    background-color: var(--menuSelectedBackground);
+    color: var(--menuForeground);
+    text-align: left;
+    border-radius: var(--borderRadius);
+    background-clip: padding-box;
 }
 
 .gwts-GMenu {
@@ -168,19 +345,22 @@ input {
 	padding-left: 3px;
 	padding-right: 3px;
 	vertical-align: middle;
-	background-color: #bbbbbb;
+    background-color: var(--menuBackground);
 }
 
 .gwts-GMenuBar {
-	background-color: #bbbbbb;
+	background-color: var(--menuBackground);
+    border-width: 2px;
+    border-color: var(--menuBackground);
+    border-style: solid;
 }
 
 .gwts-GButton-active {
-	background-color: #808080;
+	background-color: var(--buttonSelectedBackground);
 }
 
 .gwts-GToggleButton-active {
-	background-color: #808080;
+    background-color: var(--buttonSelectedBackground);
 }
 
 .gwts-GButton img {
@@ -190,50 +370,46 @@ input {
 .gwts-textInput {
 	position: absolute;
 	border-style: solid;
-	border-radius: 5px;
-	border-left-width: 1px;
-	border-right-width: 1px;
-	border-top-width: 1px;
-	border-bottom-width: 1px;
-	border-color: #555555;
-	padding-left: 2px;
-	padding-right: 2px;
-	padding-top: 1px;
-	padding-bottom: 1px;
+	border-radius: var(--borderRadius);
+	border-left-width: var(--borderWidth);
+	border-right-width: var(--borderWidth);
+	border-top-width: var(--borderWidth);
+	border-bottom-width: var(--borderWidth);
+	border-color: var(--borderColor);
+	padding-left: 4px;
+	padding-right: 4px;
+	padding-top: 2px;
+	padding-bottom: 2px;
+    color: var(--textColor);
+}
+
+.gwts-textInput:focus {
+    outline: none;	
 }
 
 .gwts-GTextArea {
 	border-width: 1px;
-	border-color: #555555;
+	border-color: var(--borderColor);
 	border-style: solid;
-	border-radius: 5px;
+	border-radius: var(--borderRadius);
 	resize: none;
 	padding: 2px;
-	background-color: #ffffff;
+	background-color: var(--textBackground);
 	overflow: initial;
+	color: var(--textColor);
 }
 
 .gwts-GScrollPane {
-	border-radius: 5px;
-	border-width: 1px;
-	border-color: #555555;
-	border-style: solid;
+    border-radius: var(--borderRadius);
+    border-color: var(--borderColor);
+    border-width: var(--borderWidth);
+    border-style: solid;
 }
 
 .gwts-GScrollPane-Viewport {
 	overflow: auto;
 	position: absolute;
 	display: inline;
-}
-
-.gwts-GList {
-	background-color: var(--listBackground);
-	overflow: hidden;
-	cursor: default;
-}
-
-.gwts-GList-selected {
-	background-color: var(--selectedBackground);	
 }
 
 .gwts-GTabbedPaneTab {
@@ -246,7 +422,7 @@ input {
 
 .gwts-GTabbedPane-Tabs {
 	cursor: default;
-	background: #afa78e;
+	background: var(--tabBackground);
 }
 
 .gwts-GTabbedPaneTab-Left {
@@ -264,13 +440,13 @@ input {
 .gwts-GTabbedPaneTab-selected.gwts-GTabbedPaneTab-Left {
     border-left-width: 3px;
     border-left-style: solid;
-    border-left-color: var(--border);
+    border-left-color: var(--borderColor);
     border-top-width: 1px;
     border-top-style: solid;
-    border-top-color: var(--border);
+    border-top-color: var(--borderColor);
     border-bottom-width: 1px;
     border-bottom-style: solid;
-    border-bottom-color: var(--border);
+    border-bottom-color: var(--borderColor);
 }
 
 .gwts-GTabbedPaneTab-Right {
@@ -288,13 +464,13 @@ input {
 .gwts-GTabbedPaneTab-selected.gwts-GTabbedPaneTab-Right {
     border-right-width: 3px;
     border-right-style: solid;
-    border-right-color: var(--border);
+    border-right-color: var(--borderColor);
     border-top-width: 1px;
     border-top-style: solid;
-    border-top-color: var(--border);
+    border-top-color: var(--borderColor);
     border-bottom-width: 1px;
     border-bottom-style: solid;
-    border-bottom-color: var(--border);
+    border-bottom-color: var(--borderColor);
 }
 
 .gwts-GTabbedPaneTab-Top {
@@ -313,14 +489,14 @@ input {
 .gwts-GTabbedPaneTab-selected.gwts-GTabbedPaneTab-Top {
     border-right-width: 1px;
     border-right-style: solid;
-    border-right-color: var(--border);
+    border-right-color: var(--borderColor);
     border-top-width: 3px;
     border-top-style: solid;
-    border-top-color: var(--border);
+    border-top-color: var(--borderColor);
     border-top-left-radius: 10px;
     border-left-width: 1px;
     border-left-style: solid;
-    border-left-color: var(--border);
+    border-left-color: var(--borderColor);
 }
 
 .gwts-GTabbedPaneTab-Bottom {
@@ -339,22 +515,50 @@ input {
 .gwts-GTabbedPaneTab-selected.gwts-GTabbedPaneTab-Bottom {
     border-right-width: 1px;
     border-right-style: solid;
-    border-right-color: var(--border);
+    border-right-color: var(--borderColor);
     border-bottom-width: 3px;
     border-bottom-style: solid;
-    border-bottom-color: var(--border);
+    border-bottom-color: var(--borderColor);
     border-bottom-left-radius: 10px;
     border-left-width: 1px;
     border-left-style: solid;
-    border-left-color: var(--border);
+    border-left-color: var(--borderColor);
 }
 
-.gwts-GTree-selected {
-	background-color: var(--selectedBackground);	
+.gwts-GTree {
+    background-color: var(--treeBackground);
+    cursor: default;
+}
+
+.gwts-GTreeItemContainer {
+    background-color: var(--treeBackground);    
+}
+
+.gwts-GDefaultTreeCellRendererItem {
+    display: inline;
+    cursor: default;
+    border: 1px solid transparent;
+    padding-top: 3px;
+    padding-bottom: 3px;
+}
+
+.gwts-GTreeItemContainer-selected .gwts-GDefaultTreeCellRendererItem {
+    background-color: var(--selectedBackground);    
+    border: 1px solid;
+    border-color: var(--borderColor);
+    border-radius: var(--borderRadius);
+    outline-offset: -3px;
+    outline-style: dashed;
+    outline-width: 1px;
+    outline-color: var(--borderColor);
 }
 
 .gwts-TitledPanel .gwts-HeaderPanel {
-	background: #efe7ce;
+	background: linear-gradient(
+        162deg,
+        #ffffff 100%,
+        var(--backgroundColor, #e5f2e5) 100%
+    );
 }
 
 .gwts-TooltipPopup {
@@ -369,11 +573,12 @@ input {
 }
 
 .gwts-PartitionedPanel-Separator-text {
-	color: #943c36;
+	color: var(--borderColor);
 }
 
 .gwts-PartitionedPanel-Separator-line {
-	background-color: #943c36;
+    background-color: var(--borderColor);
+    height: 1px;
 }
 
 .gwts-GSlider-vertical {
@@ -386,6 +591,27 @@ input {
 
 .gwts-GTitledBorder-topBorder {
 	background-color: var(--background);
+}
+
+.gwts-GPopup {
+    border-radius: var(--borderRadius);
+    background-clip: padding-box;
+    border-width: var(--borderWidth);
+    background-color: var(--menuBackground);
+    border-color: #ff0000;
+}
+
+.gwts-GPopupMenu {
+    border-radius: var(--borderRadius);
+    background-clip: padding-box;
+    border-width: var(--borderWidth);
+    border: 5px solid transparent;
+    outline: 1px solid;
+    outline-color: var(--borderColor);
+}
+
+.toolbarMenuContainer {
+    background-color: var(--menuBackground);
 }
 
 @keyframes fadeIn {

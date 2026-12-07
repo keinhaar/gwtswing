@@ -1,5 +1,6 @@
 package de.exware.gwtswing.swing;
 
+import de.exware.gwtswing.awt.GDimension;
 import de.exware.gwtswing.awt.GInsets;
 
 public class GMenuItem extends GButton
@@ -18,7 +19,19 @@ public class GMenuItem extends GButton
     @Override
     public GInsets getPadding()
     {
-        return super.getPadding();
+        return super.getPadding();        
+    }
+    
+    @Override
+    public GInsets getInsets()
+    {
+        return super.getInsets();
+    }
+    
+    @Override
+    public GDimension getPreferredSize()
+    {
+        return super.getPreferredSize();
     }
     
     @Override

@@ -13,6 +13,7 @@ public class GLabel extends GComponent
     private GIcon icon;
     private static Boolean canDoFastMeasuring;
     private boolean initialized;
+    private int iconTextGap;
 
     public GLabel()
     {
@@ -32,6 +33,15 @@ public class GLabel extends GComponent
         initialized = true;
     }
 
+    public void setIconTextGap(int gap)
+    {
+        iconTextGap = gap;
+        if (img != null)
+        {
+            img.getStyle().setPaddingRight(iconTextGap);
+        }
+    }
+    
     @Override
     protected GInsets getPadding()
     {
@@ -51,23 +61,6 @@ public class GLabel extends GComponent
     {
         if(textPosition == GSwingConstants.CENTER)
         {
-            getPeer().getStyle().setProperty("justifyContent", "center");
-        }
-        else if(textPosition == GSwingConstants.LEFT)
-        {
-            getPeer().getStyle().setProperty("justifyContent", "left");
-        }
-        else if(textPosition == GSwingConstants.RIGHT)
-        {
-            getPeer().getStyle().setProperty("justifyContent", "right");
-        }
-        revalidate();
-    }
-    
-    public void setHorizontalTextPosition(int textPosition)
-    {
-        if(textPosition == GSwingConstants.CENTER)
-        {
             getPeer().getStyle().setProperty("alignItems", "center");
         }
         else if(textPosition == GSwingConstants.LEFT)
@@ -77,6 +70,23 @@ public class GLabel extends GComponent
         else if(textPosition == GSwingConstants.RIGHT)
         {
             getPeer().getStyle().setProperty("alignItems", "right");
+        }
+        revalidate();
+    }
+    
+    public void setHorizontalTextPosition(int textPosition)
+    {
+        if(textPosition == GSwingConstants.CENTER)
+        {
+            getPeer().getStyle().setProperty("justifyContent", "center");
+        }
+        else if(textPosition == GSwingConstants.LEFT)
+        {
+            getPeer().getStyle().setProperty("justifyContent", "left");
+        }
+        else if(textPosition == GSwingConstants.RIGHT)
+        {
+            getPeer().getStyle().setProperty("justifyContent", "right");
         }
         revalidate();
     }
@@ -145,6 +155,10 @@ public class GLabel extends GComponent
                 img.removeFromParent();
             }
             img = GImageIcon.createImageElement(icon);
+            if(iconTextGap != 0)
+            {
+                img.getStyle().setPaddingRight(iconTextGap);
+            }
             peer.insertFirst(img);
         }
         setCachedPreferredSize(null);
@@ -199,7 +213,7 @@ public class GLabel extends GComponent
                             dim.width = getStyleExtraWidth();
                         }
                         getPeer().insertFirst(img);
-                        dim.width += icon.getIconWidth();
+                        dim.width += icon.getIconWidth() + iconTextGap;
                         int extraheight = getStyleExtraHeight();
                         dim.height = dim.height > icon.getIconHeight() ? dim.height : icon.getIconHeight() + extraheight;
                     }

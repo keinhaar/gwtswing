@@ -80,6 +80,10 @@ public class GDialog extends GWindow
         super.setVisible(visible);
         if(visible == false && callback != null && isVisible)
         {
+            if(isModal)
+            {
+                removeModalComponent();
+            }
             callback();
         }
         if(visible)
@@ -114,10 +118,6 @@ public class GDialog extends GWindow
         else
         {
             GToolkit.getDefaultToolkit().removeAWTEventListener(listener);   
-            if(isModal)
-            {
-                removeModalComponent();
-            }
         }
     }
  

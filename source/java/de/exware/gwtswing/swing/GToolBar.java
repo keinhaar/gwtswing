@@ -12,6 +12,7 @@ package de.exware.gwtswing.swing;
 
 import de.exware.gwtswing.awt.GGridBagConstraints;
 import de.exware.gwtswing.awt.GGridBagLayout;
+import de.exware.gwtswing.swing.border.GBorder;
 
 /**
  * This Toolbar allows to add groups. Toolbar elements can than be added to a
@@ -25,6 +26,7 @@ public class GToolBar extends GComponent
     {
         gbc = new GGridBagConstraints();
         gbc.fill = gbc.VERTICAL;
+        gbc.insets.left = 4;
         setLayout(new GGridBagLayout());
     }
     
@@ -134,6 +136,12 @@ public class GToolBar extends GComponent
         public void setAction(GAction action)
         {
             super.setAction(action);
+        }
+        
+        @Override
+        public void setBorder(GBorder border)
+        {
+            super.setBorder(border);
         }
         
     }

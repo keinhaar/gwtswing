@@ -48,6 +48,12 @@ public class GButton extends GAbstractButton
         getPeer().setTabIndex(0);
     }
 
+    public void setBorderLess()
+    {
+        setBorder(null);
+        setBackground(null);
+    }
+    
     @Override
     public void setBackground(GColor col)
     {

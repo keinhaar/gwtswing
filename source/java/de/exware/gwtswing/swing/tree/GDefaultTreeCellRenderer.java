@@ -6,7 +6,6 @@ import de.exware.gwtswing.swing.GIcon;
 import de.exware.gwtswing.swing.GImageIcon;
 import de.exware.gwtswing.swing.GLabel;
 import de.exware.gwtswing.swing.GTree;
-import de.exware.gwtswing.swing.GUIManager;
 import de.exware.gwtswing.swing.GUtilities;
 
 public class GDefaultTreeCellRenderer implements GTreeCellRenderer
@@ -18,16 +17,20 @@ public class GDefaultTreeCellRenderer implements GTreeCellRenderer
     public GComponent getTreeCellRendererComponent(GTree tree, Object value, boolean selected, boolean expanded,
         boolean leaf, int row, boolean hasFocus)
     {
-        GLabel label = new GLabel(leaf ? fileIcon : folderIcon);
+        GDefaultTreeCellRendererItem label = new GDefaultTreeCellRendererItem(leaf ? fileIcon : folderIcon);
         //This line is a hack, because the GWT Compiler removes the toString method if this is not there.
         //But only in Production. Development mode is OK???
         label.setText(value == null ? "" : "" + value.getClass());
         label.setText(value == null ? "" : value.toString());
-        label.setBackground(null);
-        if(selected)
-        {
-            label.setBackground(GUIManager.getColor(".gwts-GTree-selected/background-color"));
-        }
+        label.setIconTextGap(5);
         return label;
+    }
+    
+    class GDefaultTreeCellRendererItem extends GLabel
+    {
+        public GDefaultTreeCellRendererItem(GIcon icon)
+        {
+            super(icon);
+        }
     }
 }
